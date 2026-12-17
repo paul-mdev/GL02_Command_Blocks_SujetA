@@ -43,6 +43,17 @@ test('S2 : import des 5 fichiers valides, message exact du cahier pour S20_Int_G
   assert.match(r.texte, /S20_Int_Gross\.pla$/m);
 });
 
+test('S2 : --details affiche la raison du refus sans remplacer le message du cahier', () => {
+  const normal = lancer(['importer', DATA], dossierVide());
+  assert.doesNotMatch(normal.texte, /Détail :/);
+
+  const detaille = lancer(['importer', DATA, '--details'], dossierVide());
+  assert.strictEqual(detaille.code, 1);
+  assert.match(detaille.texte, /^Impossible d’importer le planning$/m);
+  assert.match(detaille.texte, /Détail : ligne 18 :/);
+  assert.match(detaille.texte, /texte en trop après le dernier/);
+});
+
 test('S3 : les conflits portent sur les plannings importés uniquement', () => {
   const vide = dossierVide();
   assert.match(lancer(['conflits'], vide).texte, /^Aucun planning importé$/m);

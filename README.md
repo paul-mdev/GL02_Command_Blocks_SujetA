@@ -50,6 +50,7 @@ Les plannings importés sont copiés dans le dossier `plannings/` du répertoire
 | `--service nom` | `calendrier` | service choisi : `google`, `thunderbird`, `zimbra` ou `telephone` |
 | `--vega fichier.json` | `stats` | enregistre la visualisation intégrable (spécification Vega-Lite) |
 | `--nom`, `--info`, `--type dom\|int` | import `.ics` | titre et type du planning créé |
+| `--details` | `importer` | affiche la cause précise du refus d'un fichier, en plus du message standard |
 
 Une option inconnue est signalée par un message d'erreur.
 
@@ -57,6 +58,7 @@ Une option inconnue est signalée par un message d'erreur.
 
 ```
 node cli.js importer data                 # importe les 5 fichiers valides, S20_Int_Gross.pla est refusé
+node cli.js importer data --details       # affiche aussi la cause précise du refus
 node cli.js conflits                      # "Aucun conflit" sur les données d'Adom
 node cli.js afficher "M. Alberti" --semaine 20
 node cli.js stats "M. Alberti" --semaine 20
@@ -91,7 +93,7 @@ node cli.js importer S21_52_Int_Gross.ics --nom "C. Gross" --info "Infirmière" 
 - des lignes séparées par CRLF, **sans** CRLF après la dernière (`47(LIGNE CRLF) LIGNE`) ;
 - seuls les caractères `WSP`, `VCHAR` (ASCII visible) et ceux de la règle `ACCENT` sont autorisés.
 
-Tout fichier non conforme est refusé avec « Impossible d’importer le planning ».
+Tout fichier non conforme est refusé avec « Impossible d’importer le planning ». L'option `--details` de la commande `importer` affiche aussi la cause précise (par exemple le numéro de ligne et l'erreur de syntaxe).
 
 **Affichage (S5)** : le planning importé est affiché jour par jour, une intervention par ligne avec ses heures de début et de fin.
 
