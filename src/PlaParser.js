@@ -17,7 +17,7 @@
 // CRLF = %x0D %x0A. Les chaînes entre guillemets sont insensibles à la casse (RFC 5234, § 2.3).
 //
 // Conséquences de la grammaire appliquée à la lettre :
-//  - les lignes sont séparées par CRLF (pas de LF seul) et il n'y a pas de CRLF après la dernière ;
+//   - les lignes sont séparées par CRLF (pas de LF seul) ; un CRLF final est toléré ;
 //  - le titre commence par un seul caractère VCHAR suivi d'un point ("M. Alberti", pas "Mme. Val") ;
 //  - un fichier qui ne respecte pas la grammaire est rejeté (mail du client du 03/12 :
 //    "8h" après le 7e ';' dans S20_Int_Gross.pla, nombre de lignes différent de 48...).
@@ -94,11 +94,7 @@ function analyserPla(texte, fichier = null) {
     const nLigne = texte.slice(0, isole.index).split(CRLF).length;
     throw new ErreurPla('fin de ligne ' + (isole[0] === '\n' ? 'LF' : 'CR') + ' seule (la grammaire impose CRLF)', nLigne);
   }
-  if (texte.endsWith(CRLF)) {
-    throw new ErreurPla('CRLF après la dernière ligne (la grammaire impose 47(LIGNE CRLF) LIGNE)', texte.split(CRLF).length - 1);
-  }
-
-  const lignes = texte.split(CRLF);
+  const lignes = (texte.endsWith(CRLF) ? texte.slice(0, -CRLF.length) : texte).split(CRLF);
   const attendu = 2 + NB_CRENEAUX;
   if (lignes.length !== attendu) {
     throw new ErreurPla(lignes.length + ' lignes au lieu de ' + attendu + ' (titre + en-tête + 48 créneaux)');
