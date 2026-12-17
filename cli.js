@@ -44,9 +44,11 @@ Options
   --nom <"X. Nom">       importer .ics : nom de la personne du planning
   --info <texte>         importer .ics : adresse (domicile) ou métier (intervenant)
   --type <dom|int>       importer .ics : type de planning créé (défaut : int)
+  --details              importer : affiche la cause du refus d'un fichier
 
 Exemples
   node cli.js importer data
+  node cli.js importer data --details
   node cli.js conflits
   node cli.js afficher "M. Alberti" --semaine 20
   node cli.js stats "M. Alberti" --semaine 20
@@ -59,7 +61,7 @@ Exemples
 
 // ---------- lecture des arguments ----------
 const OPTIONS_AVEC_VALEUR = new Set(['semaine', 'mois', 'annee', 'service', 'vega', 'nom', 'info', 'type']);
-const OPTIONS_SANS_VALEUR = new Set(['help', 'h']);
+const OPTIONS_SANS_VALEUR = new Set(['help', 'h', 'details']);
 
 function lireArguments(argv) {
   const pos = [];
@@ -100,7 +102,12 @@ function cmdImporter(pos, opt) {
   fs.mkdirSync(depot, { recursive: true });
   let erreurs = 0;
   // plusieurs plannings peuvent être importés d'un coup : le fichier refusé est indiqué sous le message
-  const refuser = fichier => { console.log(MESSAGES.importImpossible); console.log('  ' + fichier); erreurs++; };
+  const refuser = (fichier, raison) => {
+    console.log(MESSAGES.importImpossible);
+    console.log('  ' + fichier);
+    if (opt.details && raison) console.log('  Détail : ' + raison);
+    erreurs++;
+  };
 
   for (const chemin of pos) {
     if (chemin.toLowerCase().endsWith('.ics')) {
@@ -119,7 +126,7 @@ function cmdImporter(pos, opt) {
         fs.writeFileSync(sortie, texte, 'utf8');
         console.log('Importé  ' + chemin + ' -> ' + sortie);
       } catch (e) {
-        refuser(chemin);
+        refuser(chemin, e.message);
       }
       continue;
     }
@@ -130,8 +137,8 @@ function cmdImporter(pos, opt) {
       fs.copyFileSync(p.fichier, dest);
       console.log('Importé  ' + p.fichier + ' -> ' + dest);
     }
-    rejets.forEach(r => refuser(r.fichier));
-    introuvables.forEach(refuser);
+    rejets.forEach(r => refuser(r.fichier, r.raison));
+    introuvables.forEach(fichier => refuser(fichier, 'fichier ou dossier introuvable'));
   }
   return erreurs ? 1 : 0;
 }
