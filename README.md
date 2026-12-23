@@ -41,6 +41,8 @@ Les plannings importés sont copiés dans le dossier `plannings/` du répertoire
 | `exporter <nom>` | S1, S7 | exporte un planning importé au format iCalendar (`.ics`) |
 | `calendrier <nom>` | S6 | option « Ajouter à mon calendrier » : crée le `.ics` et indique comment l'ajouter au service choisi |
 
+**Prérequis pour la commande `stats` :** au moins un planning correspondant au bénéficiaire ou à l'employé recherché doit avoir été importé au préalable avec la commande `importer`. Les statistiques sont calculées uniquement à partir des plannings présents dans le dossier `plannings/`.
+
 | Option | Utilisée par | Rôle |
 |---|---|---|
 | `--semaine n` | `afficher`, `exporter`, `calendrier`, `stats`, import `.ics` | semaine voulue (sert aussi à choisir parmi plusieurs plannings d'une même personne) |
